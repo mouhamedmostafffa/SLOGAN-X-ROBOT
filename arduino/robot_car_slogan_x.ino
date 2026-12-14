@@ -44,6 +44,11 @@ const int LINE_HARD_MIN = 140;      // أقل قوة للفة الحادة
 const int LINE_BACK_PCT = 75;       // العجلة الداخلية ترجع بنسبة كام % في اللفة الحادة
 const int LINE_SOFT_PCT = 33;       // العجلة الداخلية % في التصحيح الخفيف
 
+// الثبات (من الكود القديم)
+const int IR_MARGIN = 40;           // منطقة ثبات حساسات IR
+const int RAMP_STEP = 20;           // تدريج الموتورات كل 10ms
+const int RAMP_START = 60;          // أقل قوة يبدأ منها
+
 // عام
 const int START_PWM = 170;          // السرعة قبل ما التطبيق يتصل
 const int ALARM_CM = 20;
@@ -65,10 +70,28 @@ void motor(int en, int a, int b, int v) {
   digitalWrite(a, v<0); digitalWrite(b, v>0);
   analogWrite(en, min(abs(v), 255));
 }
+int tgt[2]={0,0}, cur[2]={0,0};
+unsigned long lastRamp=0;
 void drive(int l, int r) {          // + قدام
   if (SWAP_SIDES) { int t=l; l=r; r=t; }
-  motor(ENA, IN1, IN2, l);
-  motor(ENB, IN3, IN4, r);
+  tgt[0]=constrain(l,-255,255); tgt[1]=constrain(r,-255,255);
+}
+void updateMotors() {               // الوقوف والخط فوري، والباقي بالتدريج
+  if (mode!='Z' && millis()-lastRamp < 10) return;
+  lastRamp=millis();
+  for (int i=0;i<2;i++) {
+    int t=tgt[i], c=cur[i];
+    if (t==0 || mode=='Z') c=t;
+    else if (c!=0 && (c>0)!=(t>0)) c=0;      // عكس الاتجاه: يقف الأول
+    else {
+      int m=abs(c), goal=abs(t);
+      m = (m==0) ? min(RAMP_START, goal) : (m<goal ? min(m+RAMP_STEP, goal) : goal);
+      c = (t>0) ? m : -m;
+    }
+    cur[i]=c;
+  }
+  motor(ENA, IN1, IN2, cur[0]);
+  motor(ENB, IN3, IN4, cur[1]);
 }
 void look(int a) {                  // 90 قدام، 170 شمال، 10 يمين
   angle = constrain(a, 10, 170);
@@ -87,12 +110,28 @@ int ping3() {
 }
 
 void testTurn();
+int hist[3]={999,999,999};
+void resetPing() { hist[0]=hist[1]=hist[2]=999; }
+int pingF() {                       // وسيط آخر 3 قراءات
+  hist[0]=hist[1]; hist[1]=hist[2]; hist[2]=ping();
+  return max(min(hist[0],hist[1]), min(max(hist[0],hist[1]),hist[2]));
+}
+bool irBlack[3]={false,false,false};
+bool seesBlack(int i) {
+  analogRead(IR[i]);
+  int v=(analogRead(IR[i])+analogRead(IR[i]))/2;
+  if (v > th[i]+IR_MARGIN) irBlack[i]=BLACK_IS_HIGH;
+  else if (v < th[i]-IR_MARGIN) irBlack[i]=!BLACK_IS_HIGH;
+  return irBlack[i];
+}
 void setMode(char m) {
+  resetPing();
   nextPeek = millis()+PEEK_MS;
   mode=m; cmd='S'; drive(0,0); noTone(BUZZ); look(90); distCm=999;
 }
 
 void readBt() {
+  updateMotors();                   // بيتنفذ حتى وإحنا مستنيين
   while (bt.available()) {
     char c = bt.read();
     lastRx = millis();
@@ -151,7 +190,7 @@ void calibrate() {
 // ---------- الخط ----------
 void lineFollow() {
   bool b[3];
-  for (int i=0;i<3;i++) b[i] = BLACK_IS_HIGH ? analogRead(IR[i])>th[i] : analogRead(IR[i])<th[i];
+  for (int i=0;i<3;i++) b[i] = seesBlack(i);
   int v=speedPwm;
   if (v==0) { drive(0,0); return; }
   int hard=max(v, LINE_HARD_MIN);
@@ -175,12 +214,12 @@ int lookSide(int side) {
 bool spin(int side, unsigned long ms) {
   drive(-side*TURN_PWM, side*TURN_PWM);
   if (!waitMs(ms)) return false;
-  drive(0,0); return waitMs(120);
+  drive(0,0); resetPing(); return waitMs(120);
 }
 bool forward(unsigned long ms) {          // يقدم ويقف لو قابل حيطة
   unsigned long t=millis();
   while (millis()-t < ms) {
-    if (ping()<=STOP_CM) break;
+    if (pingF()<=STOP_CM) break;
     drive(speedPwm, speedPwm);
     if (!waitMs(40)) return false;
   }
@@ -193,7 +232,7 @@ void maze() {
   lastPing=millis();
   if (speedPwm==0) { drive(0,0); return; }
   int first = LEFT_FIRST ? 1 : -1;
-  if (ping() > STOP_CM) {
+  if (pingF() > STOP_CM) {
     drive(speedPwm, speedPwm);
     if (millis() < nextPeek) return;
     drive(0,0);
@@ -261,7 +300,7 @@ void loop() {
       if (abs(angle+sweepDir-90) > span) sweepDir = -sweepDir;
       look(angle+sweepDir);
     }
-    if (millis()-lastPing > 60) { lastPing=millis(); distCm=ping(); }
+    if (millis()-lastPing > 60) { lastPing=millis(); distCm = sweep ? ping() : pingF(); }
     if (mode=='W') follow(); else manual();
     // إنذار القرب (يتقفل من زرار ALARM)
     if (alarmOn && mode!='U' && distCm<=ALARM_CM && millis()%(60+distCm*8) < 40) tone(BUZZ, 1200, 30);

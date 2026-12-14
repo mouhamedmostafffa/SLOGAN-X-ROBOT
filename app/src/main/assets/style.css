@@ -1014,3 +1014,4 @@ body{background:#000}
 .row{display:flex;gap:6px;padding:5px}
 .row button{flex:1;padding:8px 2px;font-size:11px;color:#fff;background:#ffffff18;border:1px solid #ffffff44;border-radius:9px}
 .row button:active{background:#fff;color:#000}
+.modes .m{letter-spacing:0;font-size:10px;margin:0 1px}.tb-logo{display:none}
