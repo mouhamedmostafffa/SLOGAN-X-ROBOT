@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04060d">
+<title>SLOGAN X</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- الخلفية -->
+<canvas id="bg"></canvas>
+<div class="aurora a1"></div>
+<div class="aurora a2"></div>
+<div class="floor"></div>
+
+<!-- تعريفات SVG مشتركة (تدرجات + أيقونات) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00e5ff"/>
+      <stop offset="1" stop-color="#7c4dff"/>
+    </linearGradient>
+    <linearGradient id="gM" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff3dcb"/>
+      <stop offset="1" stop-color="#7c4dff"/>
+    </linearGradient>
+
+    <symbol id="logo" viewBox="0 0 120 120">
+      <polygon points="60,6 106,33 106,87 60,114 14,87 14,33" fill="none" stroke="url(#gC)" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M38 38 L82 82" stroke="url(#gC)" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M82 38 L38 82" stroke="url(#gM)" stroke-width="11" stroke-linecap="round" fill="none"/>
+    </symbol>
+
+    <symbol id="i-chev" viewBox="0 0 48 48">
+      <path d="M10 30 L24 16 L38 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="i-power" viewBox="0 0 24 24">
+      <path d="M12 3 V12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M6.3 6.8 A8 8 0 1 0 17.7 6.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="i-bt" viewBox="0 0 24 24">
+      <path d="M7 7 L17 16 L12 21 V3 L17 8 L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="i-servo" viewBox="0 0 24 24">
+      <path d="M4 17 A9 9 0 0 1 20 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M12 17 L16.5 8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="12" cy="17" r="2" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="i-alarm" viewBox="0 0 24 24">
+      <path d="M12 3 L4 6 V12 C4 16.5 7.4 19.8 12 21 C16.6 19.8 20 16.5 20 12 V6 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M12 8 V12.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="12" cy="15.8" r="1.2" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="i-horn" viewBox="0 0 24 24">
+      <path d="M4 9 H8 L15 4.5 V19.5 L8 15 H4 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M18 9 C19.4 10.6 19.4 13.4 18 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M20.5 6.5 C23 9.6 23 14.4 20.5 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 12 A8 8 0 1 1 17.6 6.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M20 4 V8.5 H15.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="i-car" viewBox="0 0 24 24">
+      <rect x="6" y="3" width="12" height="18" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="8.5" y="6" width="7" height="4" rx="1.2" fill="currentColor" opacity=".55"/>
+      <rect x="3.6" y="6" width="2" height="4.2" rx="1" fill="currentColor"/>
+      <rect x="18.4" y="6" width="2" height="4.2" rx="1" fill="currentColor"/>
+      <rect x="3.6" y="14" width="2" height="4.2" rx="1" fill="currentColor"/>
+      <rect x="18.4" y="14" width="2" height="4.2" rx="1" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app">
+
+  <!-- ===================== Splash ===================== -->
+  <section id="splash" class="screen active">
+    <img class="logo splash" src="logo.jpg" alt="SLOGAN X"><p class="tagline">ROVER CONTROL SYSTEM</p>
+
+    <div class="loader"><i></i></div>
+  </section>
+
+  <!-- ===================== Connect ===================== -->
+  <section id="connect" class="screen">
+    <div class="c-left">
+      <img class="logo" src="logo.jpg" alt="SLOGAN X">
+      <p class="sub">SELECT YOUR ROVER</p>
+      <p class="ar" dir="rtl">اختار العربية من الأجهزة المقترنة</p>
+
+      <div class="bt-orb">
+        <i></i><i></i><i></i>
+        <svg><use href="#i-bt"/></svg>
+      </div>
+
+      <div class="c-actions">
+        <button id="btnRefresh" class="ghost"><svg><use href="#i-refresh"/></svg><span>REFRESH</span></button>
+        <button id="btnDemo" class="linkbtn">DEMO MODE</button>
+      </div>
+    </div>
+
+    <div class="c-right">
+      <div id="deviceList" class="device-list"></div>
+      <p id="hint" class="hint ar" dir="rtl"></p>
+    </div>
+
+    <div id="connecting" class="overlay">
+      <div class="scan">
+        <i></i><i></i><i></i>
+        <svg><use href="#i-bt"/></svg>
+      </div>
+      <p class="ov-title">CONNECTING</p>
+      <p id="connectingName" class="ov-sub">—</p>
+    </div>
+  </section>
+
+  <!-- ===================== Control ===================== -->
+  <section id="control" class="screen">
+
+    <header class="topbar glass">
+      <div class="tb-left">
+        <svg class="tb-logo"><use href="#logo"/></svg>
+        <span class="wm sm">SLOGAN<b>X</b></span>
+      </div>
+      <div class="tb-mid">
+        <span class="dot"></span>
+        <span id="devName">ROVER</span>
+        <span class="tx" id="tx">TX ▸ S</span>
+      </div>
+      <div class="tb-right">
+        <button id="btnDisc" class="iconbtn" aria-label="Disconnect"><svg><use href="#i-power"/></svg></button>
+      </div>
+    </header>
+
+    <!-- يسار: قدام / ورا -->
+    <div class="pads pad-left" id="padsLeft">
+      <button class="pad fwd" data-cmd="F">
+        <span class="flow"><svg class="ch c1"><use href="#i-chev"/></svg><svg class="ch c2"><use href="#i-chev"/></svg><svg class="ch c3"><use href="#i-chev"/></svg></span>
+        <span class="lbl">FORWARD</span>
+      </button>
+      <button class="pad back" data-cmd="B">
+        <span class="flow"><svg class="ch c1"><use href="#i-chev"/></svg><svg class="ch c2"><use href="#i-chev"/></svg><svg class="ch c3"><use href="#i-chev"/></svg></span>
+        <span class="lbl">REVERSE</span>
+      </button>
+    </div>
+
+    <!-- النص -->
+    <div class="center">
+
+      <div class="modes glass" id="modes">
+        <button data-mode="X" class="m on">MANUAL</button><button data-mode="Y" class="m">MAZE</button><button data-mode="Z" class="m">LINE</button><button data-mode="W" class="m">FOLLOW</button><button data-mode="U" class="m">RADAR</button></div>
+<div class="radar glass" id="radar" data-sweep="off">
+        <svg viewBox="0 0 240 130" class="radar-svg" preserveAspectRatio="xMidYMax meet">
+          <defs>
+            <linearGradient id="beamG" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#00e5ff" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#00e5ff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="rings" fill="none" stroke="rgba(0,229,255,.25)" stroke-width="1">
+            <path d="M10 120 A110 110 0 0 1 230 120"/>
+            <path d="M40 120 A80 80 0 0 1 200 120"/>
+            <path d="M70 120 A50 50 0 0 1 170 120"/>
+            <path d="M100 120 A20 20 0 0 1 140 120"/>
+            <path d="M10 120 H230"/>
+            <path d="M120 120 V10"/>
+            <path d="M120 120 L43 43"/>
+            <path d="M120 120 L197 43"/>
+          </g>
+          <g class="beam" style="transform-origin:120px 120px">
+            <path d="M120 120 L98 12 A110 110 0 0 1 142 12 Z" fill="url(#beamG)"/>
+            <path d="M120 120 L120 10" stroke="#00e5ff" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+          <g class="carmark" transform="translate(108 104)">
+            <rect x="0" y="0" width="24" height="22" rx="6" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-opacity=".6"/>
+            <rect x="5" y="3" width="14" height="6" rx="2" fill="#00e5ff" opacity=".7"/>
+          </g>
+        </svg>
+        <div class="radar-info">
+          <b id="modeName">MANUAL</b>
+          <span id="modeDesc">Drive with the pads</span>
+        </div>
+        <div class="radar-servo"><svg><use href="#i-servo"/></svg><span id="servoLabel">PARKED</span></div>
+      </div>
+
+      <div class="speed glass">
+        <span class="sp-l">SPEED</span>
+        <input type="range" id="speed" min="0" max="9" step="1" value="5">
+        <b id="speedVal">5</b>
+        <i id="speedAuto" class="auto">AUTO</i>
+      </div>
+
+      <div class="row glass"><button data-c="G">◀ SERVO</button><button data-c="H">CENTER</button><button data-c="I">SERVO ▶</button><button data-c="J" id="cal">CALIBRATE IR</button><button data-c="K">TEST TURN</button></div>
+<div class="speed glass"><span class="sp-l">MAZE TURN</span><input type="range" id="turn" min="0" max="12" value="4"><b id="turnVal">370ms</b></div>
+<div class="toggles">
+        <button id="tgServo" class="tg"><svg><use href="#i-servo"/></svg><span>SERVO</span><i class="led"></i></button>
+        <button id="tgAlarm" class="tg on"><svg><use href="#i-alarm"/></svg><span>ALARM</span><i class="led"></i></button>
+        <button id="btnHorn" class="horn" aria-label="Horn"><svg><use href="#i-horn"/></svg><i class="hr h1"></i><i class="hr h2"></i></button>
+      </div>
+    </div>
+
+    <!-- يمين: شمال / يمين -->
+    <div class="pads pad-right" id="padsRight">
+      <button class="pad left" data-cmd="L">
+        <span class="flow"><svg class="ch c1"><use href="#i-chev"/></svg><svg class="ch c2"><use href="#i-chev"/></svg><svg class="ch c3"><use href="#i-chev"/></svg></span>
+        <span class="lbl">LEFT</span>
+      </button>
+      <button class="pad right" data-cmd="R">
+        <span class="flow"><svg class="ch c1"><use href="#i-chev"/></svg><svg class="ch c2"><use href="#i-chev"/></svg><svg class="ch c3"><use href="#i-chev"/></svg></span>
+        <span class="lbl">RIGHT</span>
+      </button>
+    </div>
+
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+<div class="rotate"><span>Rotate your phone</span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
